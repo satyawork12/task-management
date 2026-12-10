@@ -1,12 +1,16 @@
-export interface ApiSuccess<T>{
-    success : true,
-    data : T;
+import type { Task } from "../types/task.types";
+import TaskCard from "./TaskCard";
+
+interface TaskListProps {
+  tasks: Task[];
 }
 
-export interface ApiError{
-    success : false;
-    message : string;
+function taskList({ tasks }: TaskListProps) {
+
+    return (
+        <TaskCard tasks={tasks} />
+    )
 }
 
-export type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
+export default taskList;
