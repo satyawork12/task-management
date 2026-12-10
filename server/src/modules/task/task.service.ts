@@ -1,7 +1,6 @@
 import { CreateTaskType, GetTasksType, TaskIdType, UpdateTaskType } from "./task.validation.js";
-import { prisma } from "../../lib/prisma.js"
-import { exactOptional, regex } from "zod";
-import { SortOrder } from "../../generated/prisma/internal/prismaNamespace.js";
+import { prisma } from "../../lib/prisma.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 export async function createTaskService(data: CreateTaskType) {
     const { dueDate, ...rest } = data;
@@ -59,21 +58,34 @@ export async function getTaskById(id: TaskIdType) {
 }
 
 export async function updateTaskService(data: UpdateTaskType, id: TaskIdType) {
-    const {dueDate , ...rest} = data;
-    const task = await prisma.task.update({
-       where : {id},
-       data : {
-        rest,
-        ...(dueDate && {dueDate : new Date(dueDate)}),
-       },
-
-    })
-    return task ;
+    const { dueDate, ...rest } = data;
+    try {
+        const task = await prisma.task.update({
+            where: { id },
+            data: {
+                ...rest,
+                ...(dueDate !== undefined ? { dueDate: dueDate ? new Date(dueDate) : null } : {}),
+            },
+        });
+        return task;
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return null;
+        }
+        throw error;
+    }
 }
 
-export async function deleteTaskService(id:TaskIdType) {
-    const task = await prisma.task.delete({
-        where : {id}
-    })
-    return task;
+export async function deleteTaskService(id: TaskIdType) {
+    try {
+        const task = await prisma.task.delete({
+            where: { id },
+        });
+        return task;
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return null;
+        }
+        throw error;
+    }
 }

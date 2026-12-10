@@ -9,10 +9,10 @@ router.post('/', validateMiddleware(createTaskSchema), createTaskController);
 
 router.get("/", validateMiddleware(getTasksSchema, "query"), getTasksController);
 
-router.get("/:id", validateMiddleware(taskIdSchema, "query"), getTaskByIdController);
+router.get("/:id", validateMiddleware(taskIdSchema, "params"), getTaskByIdController);
 
-router.patch("/:id", validateMiddleware(taskIdSchema), validateMiddleware(updateTaskSchema), updateTaskController);
+router.patch("/:id", validateMiddleware(taskIdSchema, "params"), validateMiddleware(updateTaskSchema, "body"), updateTaskController);
 
-router.delete("/:id", validateMiddleware(taskIdSchema, "query"), deleteTaskController);
+router.delete("/:id", validateMiddleware(taskIdSchema, "params"), deleteTaskController);
 
 export default router;

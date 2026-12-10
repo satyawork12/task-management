@@ -1,7 +1,6 @@
-import express from "express"
+import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { env } from "./config/env.js"
 import taskRoutes from "./modules/task/task.routes.js";
 
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
@@ -27,7 +26,6 @@ app.get("/health/live", (req, res) => {
         message: "Server is alive"
     });
 });
-const PORT = env.PORT;
 app.get("/health/ready", async (req, res, next) => {
     try {
         await prisma.$queryRaw`SELECT 1`;

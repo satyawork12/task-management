@@ -55,15 +55,17 @@ export const taskIdSchema = z.object({
 export type TaskIdType = z.infer<typeof taskIdSchema>["id"];
 
 export const updateTaskSchema = z.object({
-  title: z.string().trim().min(3).max(255).optional,
+  title: z.string().trim().min(3).max(255).optional(),
 
-  description: z.string().trim().max(500).optional(),
+  description: z.string().trim().max(500).nullable().optional(),
 
-  priority: z.enum(TaskPriority).optional,
+  priority: z.enum(TaskPriority).optional(),
 
   status: z.enum(TaskStatus).optional(),
 
-  dueDate: z.iso.datetime().optional()
+  dueDate: z.iso.datetime().nullable().optional()
+}).refine((data) => Object.keys(data).length > 0, {
+  message: "At least one field must be provided for update",
 });
 
 export type UpdateTaskType = z.infer<typeof updateTaskSchema>;
