@@ -8,7 +8,7 @@ export async function createTask(data: CreateTaskPayload): Promise<ApiResponse<T
 }
 
 export async function getTasks(params: GetTasksParams): Promise<ApiResponse<GetTasksData>> {
-    
+
     const response = await api.get("/tasks", { params });
     return response.data;
 }
@@ -18,7 +18,7 @@ export async function getTaskById(id: number): Promise<ApiResponse<Task>> {
     return response.data;
 }
 
-export async function updateTask(id: number, data: UpdateTaskPayload): Promise<ApiResponse<Task>> {
+export async function updateTaskApi(id: number, data: UpdateTaskPayload): Promise<ApiResponse<Task>> {
     const response = await api.patch(`/tasks/${id}`, data);
     return response.data;
 }
