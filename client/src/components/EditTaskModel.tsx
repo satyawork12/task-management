@@ -6,6 +6,8 @@ import {
   type UpdateTaskPayload,
 } from "../types/task.types";
 import { updateTaskApi } from "../services/task.service";
+import "./EditTaskModal.css";
+
 interface editTaskModel {
   task: Task;
   updateTask: (task: Task) => void;
@@ -52,7 +54,7 @@ export function EditTaskModel({ task, updateTask, onClose }: editTaskModel) {
   }
 
   return (
-    <div className="model-overlay">
+    <div className="modal-overlay">
       <div className="modal">
         <h2>Edit Task</h2>
 

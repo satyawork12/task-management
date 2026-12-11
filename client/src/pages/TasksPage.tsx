@@ -53,7 +53,7 @@ function TaskPage() {
   }
 
   return (
-    <div>
+    <div style={{"display":"flex", flexDirection:"column", alignItems : "center"}}>
       <h1>My Tasks</h1>
       <button onClick={() => setShowCreateModal(true)}>+ Create Task</button>
       <TaskList
