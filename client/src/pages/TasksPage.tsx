@@ -3,12 +3,23 @@ import type { Task } from "../types/task.types";
 import { getTasks } from "../services/task.service";
 import TaskList from "../components/TaskList";
 import { TaskForm } from "../components/TaskForm";
+import { useQuery } from "@tanstack/react-query";
 
 function TaskPage() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["tasks"],
+    queryFn: () => getTasks({}),
+  });
+
+  if (isLoading) {
+    return <p>Loading tasks...</p>;
+  }
+
+  if (isError) {
+    return <p>{error.message}</p>;
+  }
+  const task = data?.success ? data.data.tasks : [];
 
   function updateTask(updatedTask: Task) {
     setTasks((prevTasks) =>
@@ -23,41 +34,14 @@ function TaskPage() {
     setShowCreateModal(false);
   }
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await getTasks({});
-        if (!response.success) {
-          setError(response.message);
-        } else {
-          setTasks(response.data.tasks);
-        }
-      } catch (error) {
-        console.error("Fetch tasks error:", error);
-        setError("Something went wrong while fetchinhg the tasks");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
-
-  if (loading) {
-    return <p>Your task is loading</p>;
-  }
-
-  if (error) {
-    return <p>{error}</p>;
-  }
-
   return (
-    <div style={{"display":"flex", flexDirection:"column", alignItems : "center"}}>
+    <div
+      style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+    >
       <h1>My Tasks</h1>
       <button onClick={() => setShowCreateModal(true)}>+ Create Task</button>
       <TaskList
-        tasks={tasks}
+        tasks={task}
         updateTask={updateTask}
         onDelete={handleDeletedTask}
       />

@@ -4,6 +4,9 @@ import api from "./api"
 
 export async function createTask(data: CreateTaskPayload): Promise<ApiResponse<Task>> {
     const response = await api.post("/tasks", data);
+    if (!response.data.success) {
+        throw new Error(response.data.message);
+    }
     return response.data
 }
 
@@ -20,6 +23,9 @@ export async function getTaskById(id: number): Promise<ApiResponse<Task>> {
 
 export async function updateTaskApi(id: number, data: UpdateTaskPayload): Promise<ApiResponse<Task>> {
     const response = await api.patch(`/tasks/${id}`, data);
+    if (!response.data.success) {
+        throw new Error(response.data.message);
+    }
     return response.data;
 }
 

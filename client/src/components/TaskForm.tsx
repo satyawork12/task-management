@@ -1,34 +1,37 @@
-
-
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type {
-  Task,
   TaskPriority,
   CreateTaskPayload,
 } from "../types/task.types";
 
-import {createTask} from "../services/task.service"
+import { createTask } from "../services/task.service";
 
 interface CreateTaskModalProps {
-  onTaskCreated: (task: Task) => void;
   onClose: () => void;
 }
 
-export function TaskForm({
-  onTaskCreated,
-  onClose,
-}: CreateTaskModalProps) {
+export function TaskForm({ onClose }: CreateTaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
   const [dueDate, setDueDate] = useState("");
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const queryClient = useQueryClient();
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const { mutate, isPending, isError, error } = useMutation({
+    mutationFn: createTask,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["tasks"],
+      });
+      onClose();
+    },
+  });
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const payload: CreateTaskPayload = {
@@ -40,23 +43,7 @@ export function TaskForm({
       }),
     };
 
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await createTask(payload);
-
-      if (response.success) {
-        onTaskCreated(response.data);
-        onClose();
-      } else {
-        setError(response.message);
-      }
-    } catch {
-      setError("Unable to create task. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    mutate(payload);
   };
 
   return (
@@ -86,9 +73,7 @@ export function TaskForm({
           <label>Priority</label>
           <select
             value={priority}
-            onChange={(e) =>
-              setPriority(e.target.value as TaskPriority)
-            }
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
           >
             <option value="LOW">Low</option>
             <option value="MEDIUM">Medium</option>
@@ -102,15 +87,15 @@ export function TaskForm({
             onChange={(e) => setDueDate(e.target.value)}
           />
 
-          {error && <p className="error">{error}</p>}
+          {isError && <p className="error">{error.message}</p>}
 
           <div className="modal-buttons">
             <button type="button" onClick={onClose}>
               Cancel
             </button>
 
-            <button type="submit" disabled={loading}>
-              {loading ? "Creating..." : "Create Task"}
+            <button type="submit" disabled={isPending}>
+              {isPending ? "Creating..." : "Create Task"}
             </button>
           </div>
         </form>
